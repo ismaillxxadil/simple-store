@@ -14,7 +14,7 @@ dotnet fsi tests.fsx  # logic tests, any OS
 
 | Role | Name | Owns |
 |------|------|------|
-| A — Lead & Integrator | | `Domain.fs`, `Program.fs`, cart side of `UI.fs`, `.fsproj` |
-| B — Catalog Owner | | `Catalog.fs` |
-| C — Cart Logic Owner | | `Cart.fs` |
-| D — GUI Owner | | `UI.fs` layout + browse |
+| A — Lead & Integrator | ismail| `Domain.fs`, `Program.fs`, cart side of `UI.fs`, `.fsproj` |
+| B — Catalog Owner |awab | `Catalog.fs` |
+| C — Cart Logic Owner | osman| `Cart.fs` |
+| D — GUI Owner |abdo | `UI.fs` layout + browse |
