@@ -17,8 +17,14 @@ let add (name: string) (cart: Cart) : Result<Cart, string> =
         | Some product -> Ok (cart @ [ product.Name ])
         | None -> Error (sprintf "Product \"%s\" is not in the store." n)
 
-// Make this `let rec` when it becomes the recursive version.
-let removeOne (name: string) (cart: Cart) : Cart = failwith "TODO"
+// Remove ONE copy of a product (the first one found), recursively.
+//   []         -> nothing to remove
+//   x :: rest  -> if x is the name, drop it and stop; otherwise keep x and search rest
+let rec removeOne (name: string) (cart: Cart) : Cart =
+    match cart with
+    | [] -> []
+    | x :: rest when System.String.Equals(x, name, System.StringComparison.OrdinalIgnoreCase) -> rest
+    | x :: rest -> x :: removeOne name rest
 
 let total (cart: Cart) : decimal = failwith "TODO"
 
