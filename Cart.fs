@@ -26,7 +26,11 @@ let rec removeOne (name: string) (cart: Cart) : Cart =
     | x :: rest when System.String.Equals(x, name, System.StringComparison.OrdinalIgnoreCase) -> rest
     | x :: rest -> x :: removeOne name rest
 
-let total (cart: Cart) : decimal = failwith "TODO"
+// Total price: keep names found in the catalog, then add their prices.
+let total (cart: Cart) : decimal =
+    cart
+    |> List.choose Catalog.tryFind
+    |> List.sumBy (fun p -> p.Price)
 
 // (name, quantity, line total)
 let summary (cart: Cart) : (string * int * decimal) list = failwith "TODO"
