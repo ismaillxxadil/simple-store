@@ -33,6 +33,12 @@ let total (cart: Cart) : decimal =
     |> List.sumBy (fun p -> p.Price)
 
 // (name, quantity, line total)
-let summary (cart: Cart) : (string * int * decimal) list = failwith "TODO"
+let summary (cart: Cart) : (string * int * decimal) list =
+    cart
+    |> List.countBy id
+    |> List.choose (fun (name, qty) ->
+        match Catalog.tryFind name with
+        | Some p -> Some (p.Name, qty, p.Price * decimal qty)
+        | None -> None)
 
 let receipt (cart: Cart) : string = failwith "TODO"
