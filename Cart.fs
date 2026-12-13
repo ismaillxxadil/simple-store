@@ -5,7 +5,17 @@ open Domain
 // Owner: C.
 let empty : Cart = []
 
-let add (name: string) (cart: Cart) : Result<Cart, string> = failwith "TODO"
+// Add one product by name.
+// Ok newCart  -> product exists, its official name is added at the end
+// Error msg   -> empty name or unknown product (the GUI shows msg)
+let add (name: string) (cart: Cart) : Result<Cart, string> =
+    let typed = if isNull name then "" else name.Trim()
+    match typed with
+    | "" -> Error "Please type a product name."
+    | n ->
+        match Catalog.tryFind n with
+        | Some product -> Ok (cart @ [ product.Name ])
+        | None -> Error (sprintf "Product \"%s\" is not in the store." n)
 
 // Make this `let rec` when it becomes the recursive version.
 let removeOne (name: string) (cart: Cart) : Cart = failwith "TODO"
