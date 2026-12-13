@@ -41,4 +41,21 @@ let summary (cart: Cart) : (string * int * decimal) list =
         | Some p -> Some (p.Name, qty, p.Price * decimal qty)
         | None -> None)
 
-let receipt (cart: Cart) : string = failwith "TODO"
+// Money as text with 2 decimals, e.g. 150 -> "150.00"
+let private money (d: decimal) = d.ToString("0.00")
+
+// The receipt as plain text (shown at Checkout and saved to the .txt file).
+let receipt (cart: Cart) : string =
+    match cart with
+    | [] -> "Your cart is empty."
+    | _ ->
+        let lines =
+            summary cart
+            |> List.map (fun (name, qty, lineTotal) ->
+                sprintf "%-20s x%-3d %10s" name qty (money lineTotal))
+        let header = [ "======= PL3 Simple Store ======="; "" ]
+        let footer =
+            [ "--------------------------------------"
+              sprintf "%-25s %10s" "TOTAL" (money (total cart))
+              sprintf "Items: %d" (List.length cart) ]
+        (header @ lines @ footer) |> String.concat System.Environment.NewLine
