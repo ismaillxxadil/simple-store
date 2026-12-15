@@ -1,6 +1,8 @@
 module Cart
 
 open Domain
+open System
+open System.IO
 
 // Owner: C.
 let empty : Cart = []
@@ -59,3 +61,17 @@ let receipt (cart: Cart) : string =
               sprintf "%-25s %10s" "TOTAL" (money (total cart))
               sprintf "Items: %d" (List.length cart) ]
         (header @ lines @ footer) |> String.concat System.Environment.NewLine
+
+// Extra: save the receipt to a .txt file with System.IO.
+// Returns Ok fullPath, or Error message (empty cart, or the disk write failed).
+let saveReceipt (folder: string) (cart: Cart) : Result<string, string> =
+    match cart with
+    | [] -> Error "The cart is empty, there is no receipt to save."
+    | _ ->
+        try
+            let fileName = sprintf "receipt_%s.txt" (DateTime.Now.ToString("yyyyMMdd_HHmmss"))
+            let path = Path.Combine(folder, fileName)
+            File.WriteAllText(path, receipt cart)
+            Ok path
+        with ex ->
+            Error (sprintf "Could not save the receipt: %s" ex.Message)
