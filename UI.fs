@@ -132,14 +132,14 @@ let createMainForm () : Form =
             else details.Text <- "No matching products."
 
         search.TextChanged.Add(fun _ -> refreshProducts ())
+        let addByName name =
+            match Cart.add name cart.Value with
+            | Ok updated ->
+                cart.Value <- updated
+                refreshCart ()
+            | Error message -> details.Text <- message
         add.Click.Add(fun _ ->
-            let index = products.SelectedIndex
-            if index >= 0 then
-                match Cart.add visible.[index].Name cart.Value with
-                | Ok updated ->
-                    cart.Value <- updated
-                    refreshCart ()
-                | Error message -> MessageBox.Show(form, message, "Add to cart") |> ignore)
+            if products.SelectedIndex >= 0 then addByName visible.[products.SelectedIndex].Name)
         refreshProducts ()
 
     form
