@@ -54,10 +54,13 @@ let createMainForm () : Form =
                  MinimumSize = System.Drawing.Size(720, 460), StartPosition = FormStartPosition.CenterScreen,
                  Font = new System.Drawing.Font("Segoe UI", 10.0f), BackColor = System.Drawing.Color.White)
 
-    let layout columns rows =
-        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = columns, RowCount = rows)
-
     let fill = DockStyle.Fill
+    let layout widths rows =
+        let grid = new TableLayoutPanel(Dock = fill, ColumnCount = List.length widths, RowCount = rows)
+        for width in widths do
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width)) |> ignore
+        grid
+
     let heading text =
         new Label(Text = text, Dock = fill, AutoSize = true, Margin = Padding(3, 6, 3, 10),
                   Font = new System.Drawing.Font(form.Font.FontFamily, 14.0f, System.Drawing.FontStyle.Bold))
@@ -69,52 +72,40 @@ let createMainForm () : Form =
     let listBox () =
         new ListBox(Dock = fill, IntegralHeight = false, HorizontalScrollbar = true)
 
-    let main = layout 2 1
+    let main = layout [55.0f; 45.0f] 1
     main.Padding <- Padding(14)
-    main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55.0f)) |> ignore
-    main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45.0f)) |> ignore
     form.Controls.Add(main)
 
     // Only the list grows vertically, keeping the actions at the bottom.
-    let panel column title listRow =
-        let section = layout 1 (listRow + 3)
-        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
-        for row in 0 .. listRow + 2 do
+    let panel column title listRow (controls: Control list) =
+        let section = layout [100.0f] (controls.Length + 1)
+        (heading title :> Control) :: controls
+        |> List.iteri (fun row control ->
             let style =
                 if row = listRow then new RowStyle(SizeType.Percent, 100.0f)
                 else new RowStyle(SizeType.AutoSize)
             section.RowStyles.Add(style) |> ignore
-        section.Controls.Add(heading title, 0, 0)
+            section.Controls.Add(control, 0, row))
         main.Controls.Add(section, column, 0)
-        section
 
-    let browse = panel 0 "Products" 2
-    let search = new TextBox(PlaceholderText = "Search products", AccessibleName = "Search products", Dock = fill)
+    let search = new TextBox(PlaceholderText = "Search or press Enter on a full name to add", AccessibleName = "Search products", Dock = fill)
     let products = listBox ()
     let details = new Label(Dock = fill, Height = 64, AutoEllipsis = true)
     let add = button "Add to cart"
     add.Enabled <- false
-    browse.Controls.Add(search, 0, 1)
-    browse.Controls.Add(products, 0, 2)
-    browse.Controls.Add(details, 0, 3)
-    browse.Controls.Add(add, 0, 4)
+    panel 0 "Products" 2 [search; products; details; add]
 
-    let basket = panel 1 "Your cart" 1
     let cartList = listBox ()
     let total = heading "Total: 0"
-    let actions = layout 2 1
+    let actions = layout [50.0f; 50.0f] 1
     actions.AutoSize <- true
     actions.Height <- 1
     actions.Margin <- Padding.Empty
-    for _ in 1 .. 2 do
-        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50.0f)) |> ignore
     let remove = button "Remove one"
     let checkout = button "Checkout"
     actions.Controls.Add(remove, 0, 0)
     actions.Controls.Add(checkout, 1, 0)
-    basket.Controls.Add(cartList, 0, 1)
-    basket.Controls.Add(total, 0, 2)
-    basket.Controls.Add(actions, 0, 3)
+    panel 1 "Your cart" 1 [cartList; total; actions]
 
     // Disable shopping if the catalog is empty.
     if Map.isEmpty Catalog.products then
@@ -132,28 +123,29 @@ let createMainForm () : Form =
             details.Text <- if index < 0 then "" else visible.[index].Description)
 
         let refreshProducts () =
-            let query = search.Text.Trim()
             products.Items.Clear()
-            visible <-
-                (if query = "" then Catalog.all () else Catalog.search query)
-                |> List.toArray
+            visible <- Catalog.search search.Text |> List.toArray
             for product in visible do
                 products.Items.Add(sprintf "%s  —  %s" product.Name (product.Price.ToString("F2"))) |> ignore
-            if visible.Length = 0 then
-                details.Text <- "No matching products."
-                add.Enabled <- false
-            else
-                products.SelectedIndex <- 0
+            add.Enabled <- visible.Length > 0
+            if add.Enabled then products.SelectedIndex <- 0
+            else details.Text <- "No matching products."
 
         search.TextChanged.Add(fun _ -> refreshProducts ())
+        let addByName name =
+            match Cart.add name cart.Value with
+            | Ok updated ->
+                cart.Value <- updated
+                refreshCart ()
+                details.Text <- sprintf "Added %s to your cart." (List.last updated)
+                if search.Focused then search.SelectAll()
+            | Error message -> details.Text <- message
         add.Click.Add(fun _ ->
-            let index = products.SelectedIndex
-            if index >= 0 then
-                match Cart.add visible.[index].Name cart.Value with
-                | Ok updated ->
-                    cart.Value <- updated
-                    refreshCart ()
-                | Error message -> MessageBox.Show(form, message, "Add to cart") |> ignore)
+            if products.SelectedIndex >= 0 then addByName visible.[products.SelectedIndex].Name)
+        search.KeyDown.Add(fun key ->
+            if key.KeyCode = Keys.Enter then
+                key.SuppressKeyPress <- true
+                addByName search.Text)
         refreshProducts ()
 
     form
