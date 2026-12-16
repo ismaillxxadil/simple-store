@@ -88,7 +88,7 @@ let createMainForm () : Form =
             section.Controls.Add(control, 0, row))
         main.Controls.Add(section, column, 0)
 
-    let search = new TextBox(PlaceholderText = "Search products", AccessibleName = "Search products", Dock = fill)
+    let search = new TextBox(PlaceholderText = "Search or press Enter on a full name to add", AccessibleName = "Search products", Dock = fill)
     let products = listBox ()
     let details = new Label(Dock = fill, Height = 64, AutoEllipsis = true)
     let add = button "Add to cart"
@@ -140,6 +140,10 @@ let createMainForm () : Form =
             | Error message -> details.Text <- message
         add.Click.Add(fun _ ->
             if products.SelectedIndex >= 0 then addByName visible.[products.SelectedIndex].Name)
+        search.KeyDown.Add(fun key ->
+            if key.KeyCode = Keys.Enter then
+                key.SuppressKeyPress <- true
+                addByName search.Text)
         refreshProducts ()
 
     form
