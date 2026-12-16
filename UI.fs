@@ -30,9 +30,20 @@ let wireCart
         if List.isEmpty cart.Value then
             MessageBox.Show("Your cart is empty.") |> ignore
         else
-            MessageBox.Show(Cart.receipt cart.Value, "Receipt") |> ignore
-            cart.Value <- Cart.empty
-            refreshCart ())
+            let receipt = Cart.receipt cart.Value
+            let folder = System.Environment.GetFolderPath(System.Environment.SpecialFolder.MyDocuments)
+            let completed =
+                match Cart.saveReceipt folder cart.Value with
+                | Ok path ->
+                    MessageBox.Show(sprintf "%s\n\nSaved to %s" receipt path, "Receipt") |> ignore
+                    true
+                | Error message ->
+                    let prompt = sprintf "%s\n\n%s\nFinish checkout without saving?" receipt message
+                    MessageBox.Show(prompt, "Receipt not saved", MessageBoxButtons.YesNo,
+                                    MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) = DialogResult.Yes
+            if completed then
+                cart.Value <- Cart.empty
+                refreshCart ())
 
     refreshCart ()
     refreshCart
@@ -105,7 +116,7 @@ let createMainForm () : Form =
     basket.Controls.Add(total, 0, 2)
     basket.Controls.Add(actions, 0, 3)
 
-    // The starter catalog is empty and the cart functions are still placeholders.
+    // Disable shopping if the catalog is empty.
     if Map.isEmpty Catalog.products then
         details.Text <- "No products available."
         for control in [ search :> Control; remove; checkout ] do
