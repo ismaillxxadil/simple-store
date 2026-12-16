@@ -77,29 +77,24 @@ let createMainForm () : Form =
     form.Controls.Add(main)
 
     // Only the list grows vertically, keeping the actions at the bottom.
-    let panel column title listRow =
-        let section = layout [100.0f] (listRow + 3)
-        for row in 0 .. listRow + 2 do
+    let panel column title listRow (controls: Control list) =
+        let section = layout [100.0f] (controls.Length + 1)
+        (heading title :> Control) :: controls
+        |> List.iteri (fun row control ->
             let style =
                 if row = listRow then new RowStyle(SizeType.Percent, 100.0f)
                 else new RowStyle(SizeType.AutoSize)
             section.RowStyles.Add(style) |> ignore
-        section.Controls.Add(heading title, 0, 0)
+            section.Controls.Add(control, 0, row))
         main.Controls.Add(section, column, 0)
-        section
 
-    let browse = panel 0 "Products" 2
     let search = new TextBox(PlaceholderText = "Search products", AccessibleName = "Search products", Dock = fill)
     let products = listBox ()
     let details = new Label(Dock = fill, Height = 64, AutoEllipsis = true)
     let add = button "Add to cart"
     add.Enabled <- false
-    browse.Controls.Add(search, 0, 1)
-    browse.Controls.Add(products, 0, 2)
-    browse.Controls.Add(details, 0, 3)
-    browse.Controls.Add(add, 0, 4)
+    panel 0 "Products" 2 [search; products; details; add]
 
-    let basket = panel 1 "Your cart" 1
     let cartList = listBox ()
     let total = heading "Total: 0"
     let actions = layout [50.0f; 50.0f] 1
@@ -110,9 +105,7 @@ let createMainForm () : Form =
     let checkout = button "Checkout"
     actions.Controls.Add(remove, 0, 0)
     actions.Controls.Add(checkout, 1, 0)
-    basket.Controls.Add(cartList, 0, 1)
-    basket.Controls.Add(total, 0, 2)
-    basket.Controls.Add(actions, 0, 3)
+    panel 1 "Your cart" 1 [cartList; total; actions]
 
     // Disable shopping if the catalog is empty.
     if Map.isEmpty Catalog.products then
