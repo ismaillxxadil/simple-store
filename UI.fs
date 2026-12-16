@@ -127,11 +127,9 @@ let createMainForm () : Form =
             visible <- Catalog.search search.Text |> List.toArray
             for product in visible do
                 products.Items.Add(sprintf "%s  —  %s" product.Name (product.Price.ToString("F2"))) |> ignore
-            if visible.Length = 0 then
-                details.Text <- "No matching products."
-                add.Enabled <- false
-            else
-                products.SelectedIndex <- 0
+            add.Enabled <- visible.Length > 0
+            if add.Enabled then products.SelectedIndex <- 0
+            else details.Text <- "No matching products."
 
         search.TextChanged.Add(fun _ -> refreshProducts ())
         add.Click.Add(fun _ ->
