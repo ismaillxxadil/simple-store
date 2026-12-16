@@ -54,10 +54,13 @@ let createMainForm () : Form =
                  MinimumSize = System.Drawing.Size(720, 460), StartPosition = FormStartPosition.CenterScreen,
                  Font = new System.Drawing.Font("Segoe UI", 10.0f), BackColor = System.Drawing.Color.White)
 
-    let layout columns rows =
-        new TableLayoutPanel(Dock = DockStyle.Fill, ColumnCount = columns, RowCount = rows)
-
     let fill = DockStyle.Fill
+    let layout widths rows =
+        let grid = new TableLayoutPanel(Dock = fill, ColumnCount = List.length widths, RowCount = rows)
+        for width in widths do
+            grid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width)) |> ignore
+        grid
+
     let heading text =
         new Label(Text = text, Dock = fill, AutoSize = true, Margin = Padding(3, 6, 3, 10),
                   Font = new System.Drawing.Font(form.Font.FontFamily, 14.0f, System.Drawing.FontStyle.Bold))
@@ -69,16 +72,13 @@ let createMainForm () : Form =
     let listBox () =
         new ListBox(Dock = fill, IntegralHeight = false, HorizontalScrollbar = true)
 
-    let main = layout 2 1
+    let main = layout [55.0f; 45.0f] 1
     main.Padding <- Padding(14)
-    main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55.0f)) |> ignore
-    main.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45.0f)) |> ignore
     form.Controls.Add(main)
 
     // Only the list grows vertically, keeping the actions at the bottom.
     let panel column title listRow =
-        let section = layout 1 (listRow + 3)
-        section.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100.0f)) |> ignore
+        let section = layout [100.0f] (listRow + 3)
         for row in 0 .. listRow + 2 do
             let style =
                 if row = listRow then new RowStyle(SizeType.Percent, 100.0f)
@@ -102,12 +102,10 @@ let createMainForm () : Form =
     let basket = panel 1 "Your cart" 1
     let cartList = listBox ()
     let total = heading "Total: 0"
-    let actions = layout 2 1
+    let actions = layout [50.0f; 50.0f] 1
     actions.AutoSize <- true
     actions.Height <- 1
     actions.Margin <- Padding.Empty
-    for _ in 1 .. 2 do
-        actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50.0f)) |> ignore
     let remove = button "Remove one"
     let checkout = button "Checkout"
     actions.Controls.Add(remove, 0, 0)
