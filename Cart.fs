@@ -67,9 +67,11 @@ let receipt (cart: Cart) : string =
 let saveReceipt (folder: string) (cart: Cart) : Result<string, string> =
     match cart with
     | [] -> Error "The cart is empty, there is no receipt to save."
+    | _ when String.IsNullOrWhiteSpace folder -> Error "No receipt folder is available."
     | _ ->
         try
-            let fileName = sprintf "receipt_%s.txt" (DateTime.Now.ToString("yyyyMMdd_HHmmss"))
+            let stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss")
+            let fileName = sprintf "receipt_%s_%s.txt" stamp (Guid.NewGuid().ToString("N"))
             let path = Path.Combine(folder, fileName)
             File.WriteAllText(path, receipt cart)
             Ok path
