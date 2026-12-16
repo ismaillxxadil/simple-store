@@ -10,6 +10,20 @@ dotnet run            # Windows only (opens the window)
 dotnet fsi tests.fsx  # logic tests, any OS
 ```
 
+## Screenshots
+
+### Browse products
+
+![Catalog with Apple selected, its description below the list, and an empty cart](screenshots/catalog.png)
+
+### Search and add to the cart
+
+![Search results for “coffe” with two breads and five coffees in the cart, totaling 499.00](screenshots/cart.png)
+
+### Checkout
+
+![Receipt showing seven items, a total of 499.00, and the saved text file location](screenshots/receipt.png)
+
 ## Team
 
 | Role | Name | Owns |
