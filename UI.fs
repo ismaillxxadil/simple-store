@@ -123,11 +123,8 @@ let createMainForm () : Form =
             details.Text <- if index < 0 then "" else visible.[index].Description)
 
         let refreshProducts () =
-            let query = search.Text.Trim()
             products.Items.Clear()
-            visible <-
-                (if query = "" then Catalog.all () else Catalog.search query)
-                |> List.toArray
+            visible <- Catalog.search search.Text |> List.toArray
             for product in visible do
                 products.Items.Add(sprintf "%s  —  %s" product.Name (product.Price.ToString("F2"))) |> ignore
             if visible.Length = 0 then
