@@ -137,6 +137,8 @@ let createMainForm () : Form =
             | Ok updated ->
                 cart.Value <- updated
                 refreshCart ()
+                details.Text <- sprintf "Added %s to your cart." (List.last updated)
+                if search.Focused then search.SelectAll()
             | Error message -> details.Text <- message
         add.Click.Add(fun _ ->
             if products.SelectedIndex >= 0 then addByName visible.[products.SelectedIndex].Name)
